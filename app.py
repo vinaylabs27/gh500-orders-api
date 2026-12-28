@@ -81,6 +81,17 @@ def search_orders():
     conn.close()
     return jsonify([dict(row) for row in rows])
 
+@app.get("/orders/by-item")
+def orders_by_item():
+    # LAB 06.01: vulnerable on purpose, never merge
+    item = request.args.get("item", "")
+    query = f"SELECT id, customer, item, quantity, status FROM orders WHERE item = '{item}'"
+    conn = get_connection()
+    rows = conn.execute(query).fetchall()
+    conn.close()
+    return jsonify([dict(row) for row in rows])
+
+
 
 if __name__ == "__main__":
     init_db()
