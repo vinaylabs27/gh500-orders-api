@@ -2,4 +2,4 @@
 # Flask is current. Jinja2 is pinned to an OLD version on purpose:
 # it has a public GitHub security advisory, so Dependabot raises an alert.
 Flask==3.1.3
-Jinja2==3.1.5
+Jinja2==3.1.6
