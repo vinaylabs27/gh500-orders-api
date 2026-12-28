@@ -1,0 +1,53 @@
+# (c) 2026 vinaylabs.com | Vinay | Licensed to enrolled Udemy students for personal study only | Not for redistribution
+# CodeQL advanced setup for the orders-api practice repository.
+# Copy to .github/workflows/codeql.yml in the CodeQL lab.
+# Before committing it, switch code scanning from default setup to advanced
+# setup (Settings > Advanced Security), or the workflow upload is rejected.
+name: "CodeQL Advanced"
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  schedule:
+    # Weekly, Mondays 14:20 UTC. Catches new queries against unchanged code.
+    - cron: '20 14 * * 1'
+
+# Least privilege: nothing at workflow level, grant per job.
+permissions: {}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write   # upload code scanning results
+      contents: read           # check out the code
+      actions: read            # only needed for private repositories
+      packages: read           # only needed for private CodeQL packs
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: python
+            build-mode: none   # Python is interpreted: no build needed
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          # default = high precision; security-extended adds more security queries;
+          # security-and-quality adds code quality queries on top.
+          queries: security-extended
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:${{ matrix.language }}"
