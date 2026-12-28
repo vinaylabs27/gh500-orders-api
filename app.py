@@ -71,13 +71,13 @@ def count_orders():
 
 @app.get("/orders/search")
 def search_orders():
-    # VULNERABLE ON PURPOSE (lab target): user input is formatted
-    # straight into the SQL text. This is the SQL injection that
-    # code scanning finds in the CodeQL lab.
+    # Safe: parameterized query prevents SQL injection from user input.
     customer = request.args.get("customer", "")
-    query = f"SELECT id, customer, item, quantity, status FROM orders WHERE customer = '{customer}'"
     conn = get_connection()
-    rows = conn.execute(query).fetchall()
+    rows = conn.execute(
+        "SELECT id, customer, item, quantity, status FROM orders WHERE customer = ?",
+        (customer,),
+    ).fetchall()
     conn.close()
     return jsonify([dict(row) for row in rows])
 
