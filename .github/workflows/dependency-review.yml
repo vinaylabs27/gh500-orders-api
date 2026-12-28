@@ -1,0 +1,41 @@
+# (c) 2026 vinaylabs.com | Vinay | Licensed to enrolled Udemy students for personal study only | Not for redistribution
+# Dependency review for pull requests into main.
+# Copy to .github/workflows/dependency-review.yml in the dependency review lab.
+# Then make the "dependency-review" check required with a branch ruleset.
+name: "Dependency Review"
+
+on:
+  pull_request:
+    branches: [ "main" ]
+
+# Least privilege: nothing at workflow level, grant per job.
+permissions: {}
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read         # read the dependency changes
+      pull-requests: write   # only needed for comment-summary-in-pr
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Dependency Review
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          # Fail when a new dependency has an advisory of this severity or higher.
+          # Values: low, moderate, high, critical (default: low).
+          fail-on-severity: moderate
+          # Post a summary comment on the pull request: always, on-failure or never.
+          comment-summary-in-pr: always
+          # License policy: allow-licenses and deny-licenses are mutually
+          # exclusive. Setting both makes the action fail with an error.
+          # Use ONE of them.
+          allow-licenses: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, PSF-2.0
+          # Deny-list alternative (comment out allow-licenses first).
+          # Note: deny-licenses is deprecated for possible removal in the next
+          # major version of the action, so prefer allow-licenses.
+          # deny-licenses: GPL-3.0-only, AGPL-3.0-only
